@@ -11,10 +11,12 @@ First release.
 
 ### Added
 
-- A live demo page in the docs: opencr runs in the browser with Pyodide, and sliders for the
-  electron temperature, density and highest level solve atomic hydrogen again. It uses
-  starlight-theme's `PyodideDemo`, and the docs workflow builds the wheels it installs
-  (`pyodide: true`).
+- A live demo page in the docs: opencr runs in the browser with Pyodide. A model choice (atomic
+  and molecular hydrogen, argon) and sliders for the electron temperature, the electron and
+  neutral densities and the highest level re-solve the steady state, with the populations, the
+  synthetic spectrum (a temperature scan for argon), effective rates and photon emissivity
+  coefficients as outputs. It uses starlight-theme's `PyodideDemo`, and the docs workflow builds
+  the wheels it installs (`pyodide: true`).
 - A Pyodide check in CI (`.github/workflows/pyodide.yml`, starlight-theme's reusable workflow):
   the wheel installed in Pyodide, every module imported and the live demo run.
 - Method cards (methodcard) on the equations of the model: the population equations and their

@@ -1,29 +1,36 @@
 ---
 title: Live demo
-description: Solve atomic hydrogen in your browser, with opencr running in Pyodide.
+description: Solve atomic hydrogen, molecular hydrogen or argon in your browser, with opencr running in Pyodide.
 ---
 
 import PyodideDemo from '@max-models/starlight-theme/components/PyodideDemo.astro';
 import code from '../../../components/opencr_demo.py?raw';
 
 This page runs opencr in your browser: [Pyodide](https://pyodide.org) is Python compiled to
-WebAssembly, so nothing is sent to a server. Move the sliders to solve the steady state of atomic
-hydrogen again, with the ground state at 10<sup>19</sup> m<sup>-3</sup> and protons at the
-electron density.
+WebAssembly, so nothing is sent to a server. Choose a model and move the sliders to solve its
+steady state again. The electron density and the density of the neutral ground state (H, H<sub>2</sub>
+or Ar) are inputs, as in a script; the other species are solved for.
 
 <PyodideDemo
 	code={code}
 	controls={[
+		{ name: 'model', label: 'Model', options: ['Atomic hydrogen', 'Molecular hydrogen', 'Argon'], value: 'Atomic hydrogen' },
 		{ name: 'electron_temperature', label: 'Electron temperature', min: -0.5, max: 1.5, step: 0.01, value: 3, log: true, unit: 'eV' },
-		{ name: 'electron_density', label: 'Electron density', min: 16, max: 21, step: 0.05, value: 1e19, log: true, unit: 'm<sup>-3</sup>' },
-		{ name: 'n_max', label: 'Highest level', min: 5, max: 30, step: 1, value: 15 },
+		{ name: 'electron_density', label: 'Electron density', min: 16, max: 21, step: 0.05, value: 1e18, log: true, unit: 'm<sup>-3</sup>' },
+		{ name: 'neutral_density', label: 'Neutral density', min: 17, max: 21, step: 0.05, value: 1e19, log: true, unit: 'm<sup>-3</sup>' },
+		{ name: 'n_max', label: 'Highest level (atomic hydrogen)', min: 5, max: 30, step: 1, value: 15 },
 	]}
-	caption="Populations of the hydrogen levels in the steady state."
+	captions={[
+		'The populations of the states of the model in the steady state.',
+		'The synthetic spectrum of the hydrogen models, or the fractions of Ar(m) and Ar⁺ against the electron temperature for argon.',
+	]}
 />
 
-The bars are the level populations, and the numbers below them the effective ionization and
-recombination coefficients and the H-alpha emissivity of that steady state. The same calls in a
-script:
+The numbers below the figures are the effective coefficients and the H-alpha photon emissivity
+coefficients (PECs) for atomic hydrogen, the ionization of H<sub>2</sub> and the emitted power for
+molecular hydrogen, and the metastable and ion fractions for argon. Argon needs wall losses to
+have a steady state (here 10<sup>5</sup> s<sup>-1</sup> for Ar<sup>+</sup> and 10<sup>4</sup> s<sup>-1</sup> for Ar(m)); the
+same calls for atomic hydrogen in a script:
 
 ```python
 import opencr
