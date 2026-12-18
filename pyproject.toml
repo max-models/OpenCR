@@ -25,6 +25,7 @@ classifiers = [
 dependencies = [
   "methodcard",
   "numpy",
+  "plasma-params",
   "plasmacoll>=0.5.0",
   "scipy>=1.10",
   "scope-profiler>=0.7.5",
@@ -99,6 +100,7 @@ report.show_missing = true
 # one entry per max-models package in [project], spelled exactly like this in every repo:
 cunumpy = { git = "https://github.com/max-models/cunumpy", branch = "devel" }
 methodcard = { git = "https://github.com/max-models/methodcard", branch = "devel" }
+plasma-params = { git = "https://github.com/max-models/plasma-params", branch = "devel" }
 plasma-plots = { git = "https://github.com/max-models/plasma-plots", branch = "devel" }
 plasmacoll = { git = "https://github.com/max-models/plasmacoll", branch = "devel" }
 scope-profiler = { git = "https://github.com/max-models/scope-profiler", branch = "devel" }

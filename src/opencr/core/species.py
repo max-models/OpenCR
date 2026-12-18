@@ -15,7 +15,7 @@ these energies.
 
 The mass of a species and the energy of a state take an astropy Quantity or a
 string such as ``"1.008 u"`` or ``"10.2 eV"`` as well as a number in kg or eV
-(see `plasmacoll.units`).
+(see `plasma_params.units`).
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
-from plasmacoll.units import convert_units, unit_field
+from plasma_params.units import convert_units, unit_field
 
 from opencr.constants import ATOMIC_MASS, ELECTRON_MASS
 

@@ -23,7 +23,7 @@ from typing import Any
 
 import numpy as np
 from methodcard import method
-from plasmacoll.units import to_array, to_unit
+from plasma_params.units import to_array, to_unit
 
 from opencr.core.conditions import Conditions
 from opencr.core.network import ReactionNetwork

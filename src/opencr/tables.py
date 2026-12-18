@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 from methodcard import ConvergenceProblem, method
-from plasmacoll.units import to_array
+from plasma_params.units import to_array
 
 from opencr.analysis.quantities import check_quantity, quantities
 from opencr.analysis.results import _opencr_version

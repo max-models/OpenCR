@@ -33,7 +33,7 @@ import numpy as np
 import scope_profiler as sp
 import xarray as xr
 from methodcard import method
-from plasmacoll.units import to_array
+from plasma_params.units import to_array
 
 from opencr._profiling import PROFILE_TAGS
 from opencr.backends import device

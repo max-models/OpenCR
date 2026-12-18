@@ -30,9 +30,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from plasma_params.units import to_unit
 from plasmacoll import metal_ionization_cross_section
 from plasmacoll.metals import METAL_OUTER_SUBSHELLS
-from plasmacoll.units import to_unit
 
 from opencr.core.network import ReactionNetwork
 from opencr.core.rates import Arrhenius, Constant, CrossSectionRate

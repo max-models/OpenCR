@@ -20,7 +20,7 @@ from typing import Any
 
 import numpy as np
 import xarray as xr
-from plasmacoll.units import to_array, to_unit
+from plasma_params.units import to_array, to_unit
 
 from opencr.core.conditions import Conditions
 from opencr.model import Model
