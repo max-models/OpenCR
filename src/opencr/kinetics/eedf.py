@@ -15,7 +15,7 @@ density of the energy. Rate coefficients are
 
 OpenCR does not compute EEDFs; they are inputs (see the guide "The CR model").
 Their energies and temperatures take an astropy Quantity or a string such as
-``"3 eV"`` or ``"30000 K"`` as well as a number in eV (see `plasmacoll.units`).
+``"3 eV"`` or ``"30000 K"`` as well as a number in eV (see `plasma_params.units`).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from typing import Any
 
 import numpy as np
 from methodcard import Rule, method
-from plasmacoll.units import convert_units, to_array, unit_field
+from plasma_params.units import convert_units, to_array, unit_field
 from scipy.special import gamma
 
 __all__ = ["EEDF", "Generalized", "Maxwellian", "TabulatedEEDF"]

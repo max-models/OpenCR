@@ -13,7 +13,7 @@ Every physical setting takes an astropy Quantity (``2 * u.eV``, ``1e12 *
 u.cm**-3``), a string astropy reads (``"300 K"``, as in a configuration file)
 or a bare number in its documented unit (SI, with temperatures as ``kT`` in
 eV), and is stored as a float in that unit; temperatures in K are converted
-to eV (see `plasmacoll.units`).
+to eV (see `plasma_params.units`).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
-from plasmacoll.units import convert_units, unit_field
+from plasma_params.units import convert_units, unit_field
 
 __all__ = ["ESCAPE_MODELS", "Conditions", "RadiationTrapping"]
 

@@ -35,13 +35,13 @@ import math
 from collections.abc import Mapping
 
 import numpy as np
+from plasma_params.units import to_unit
 from plasmacoll import CrossSection
 from plasmacoll.janev import (
     JANEV_FITS,
     HydrogenFit,
     dissociative_attachment_fit,
 )
-from plasmacoll.units import to_unit
 
 from opencr.core.network import ReactionNetwork
 from opencr.core.rates import (

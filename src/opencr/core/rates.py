@@ -12,7 +12,7 @@ s^-1 for one reactant, m^3/s for two and m^6/s for three.
 
 The masses (kg), energies and temperatures (eV) of a rate model take an
 astropy Quantity or a string such as ``"11604 K"`` as well as a number (see
-`plasmacoll.units`). The rate coefficients themselves (``Arrhenius.a``,
+`plasma_params.units`). The rate coefficients themselves (``Arrhenius.a``,
 ``Tabulated.values``, ``Constant.value``) are numbers in the SI unit of the
 reaction's order, which the rate model does not know.
 """
@@ -25,8 +25,8 @@ from typing import Any, ClassVar
 
 import numpy as np
 from methodcard import ConvergenceProblem, Rule, method
+from plasma_params.units import convert_units, unit_field
 from plasmacoll import CrossSection
-from plasmacoll.units import convert_units, unit_field
 
 from opencr.constants import ELECTRON_MASS
 

@@ -4,7 +4,7 @@ OpenCR (`opencr`) builds zero-dimensional collisional-radiative (CR) models of l
 plasmas: explicit states and reactions with provenance, steady and time-dependent population
 equations, effective ionization and recombination rates, photon emissivity coefficients and
 synthetic spectra. It builds on plasmacoll (cross sections, Maxwellian and EEDF rate
-integrals, `plasmacoll.units`), cunumpy (the `xp` array layer, pulled in through plasmacoll),
+integrals, `plasma_params.units`), cunumpy (the `xp` array layer, pulled in through plasmacoll),
 methodcard (equation cards on the code) and scope-profiler. carafe (`src/wellbalanced/cr.py`,
 `cr` extra) and freeofcharge (`src/freeofcharge/stopping.py`, `cr` extra) use it; beamtracer
 reaches it through carafe's `cr` extra.
@@ -202,7 +202,7 @@ rates and non-Maxwellian EEDFs always run on the host.
 
 - Units: SI everywhere, temperatures as `kT` in eV, energies in eV, densities in m^-3. Every
   `Conditions`/`State`/rate-model field with a unit also takes an astropy quantity or a string
-  (`"300 K"`), converted once in `__post_init__` via `plasmacoll.units.convert_units`.
+  (`"300 K"`), converted once in `__post_init__` via `plasma_params.units.convert_units`.
 - `k` units follow the reaction order: s^-1, m^3/s, m^6/s. Rate models do not know their
   order; the electron counts as a reactant (`ELECTRON_STATE`), so electron impact is order 2.
 - Energies of all states of an element share one scale: zero at the neutral ground state, ions

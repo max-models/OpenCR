@@ -23,6 +23,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from methodcard import method
+from plasma_params.units import to_unit
 from plasmacoll.atomic_hydrogen import (
     JOHNSON_MAX_LEVEL,
     excitation_fit,
@@ -30,7 +31,6 @@ from plasmacoll.atomic_hydrogen import (
     transition_energy,
     vriens_smeets_excitation_rate,
 )
-from plasmacoll.units import to_unit
 
 from opencr.core.network import ReactionNetwork
 from opencr.core.rates import Constant, CrossSectionRate, DetailedBalance, Function
