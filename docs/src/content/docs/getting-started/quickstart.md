@@ -3,6 +3,8 @@ title: Quickstart
 description: Solve atomic hydrogen, read populations, effective rates and lines.
 ---
 
+The executed form of this quickstart is the [Minimal setup](/OpenCR/tutorials/00-setup/) notebook.
+
 ## A model and its conditions
 
 ```python
