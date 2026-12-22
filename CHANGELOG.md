@@ -11,6 +11,8 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   populations and of every other quantity to the rate coefficients by automatic differentiation
   with JAX (`opencr.backends.jax_backend.rate_sensitivities`), for linear, closed, quasi-neutral
   and nonlinear steady states.
+- `opencr.ml.NeuralNetwork`: a small neural network trained with JAX (the `jax` extra), to use in a
+  `Surrogate` instead of the Gaussian process, on the same dataset and held-out errors.
 
 ### Changed
 

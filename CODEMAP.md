@@ -63,6 +63,7 @@ src/opencr/
   ml/
     dataset.py         generate_dataset (Latin hypercube, seeded split), manifest_digest
     surrogate.py       Surrogate (scikit-learn GP), Prediction with out-of-domain flag
+    neural.py          NeuralNetwork: tanh network trained with JAX (jax extra), an estimator for Surrogate
   tests/               unit/, integration/, backends/, reference/
 benchmarks/benchmark.py  timing table of reference, batched and JAX paths (scope-profiler regions)
 examples/              full example scripts, published with their figures

@@ -55,6 +55,23 @@ seed, the solver's time per sample) and a reproducible train/validation/test spl
 `evaluate` reports held-out errors and the speed-up, `predict` flags inputs outside the training
 ranges. The solver stays the reference.
 
+`Surrogate(NeuralNetwork())` puts a small neural network in place of the Gaussian process: two
+`tanh` layers of 32, trained on all samples at once with the gradient from JAX (the `jax` extra).
+Both see the same training samples and are measured on the same held-out ones. On the dataset of
+the [tutorial](/OpenCR/tutorials/11-surrogates/) (atomic hydrogen, $n_\mathrm{max} = 10$,
+1–50 eV, $10^{17}$–$10^{20}$ m⁻³, 140 training and 30 test samples) either trains in about a
+second, with these relative errors:
+
+| Output | Gaussian process: median, 95%, largest | Neural network: median, 95%, largest |
+| --- | --- | --- |
+| ionization coefficient | 0.09%, 1.8%, 2.7% | 0.14%, 0.33%, 1.6% |
+| recombination coefficient | 0.03%, 0.27%, 1.1% | 0.05%, 0.29%, 0.41% |
+| electron cooling | 0.08%, 1.5%, 2.0% | 0.07%, 0.53%, 1.1% |
+
+Neither is better throughout: the network has the smaller largest errors here, the Gaussian
+process the smaller median for the two coefficients. These are one dataset and one seed, with the
+network's first settings and no tuning.
+
 ## Effective-rate tables
 
 `opencr.tables.effective_rate_table(model, conditions, outputs, temperatures, densities)`
