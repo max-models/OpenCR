@@ -7,9 +7,10 @@ S_{qr} = \frac{\partial \ln q}{\partial \ln k_r}
 $$
 
 of named quantities ``q`` (`opencr.analysis.quantities`) to the rate
-coefficients ``k_r``, by central finite differences in ``ln k_r`` (a
-detailed-balance inverse moves with its forward reaction, see
-`opencr.model.Model.scaled_rates`). `propagate` turns the relative
+coefficients ``k_r``, by central finite differences in ``ln k_r`` or, with the
+``jax`` extra, by automatic differentiation
+(`opencr.backends.jax_backend.rate_sensitivities`; a detailed-balance inverse
+moves with its forward reaction, see `opencr.model.Model.scaled_rates`). `propagate` turns the relative
 uncertainties of the data (the ``uncertainty`` of each reaction's
 provenance, or given ones) into the uncertainty of the quantities, linearly
 (``var ln q = sum_r S_qr^2 sigma_r^2`` for independent data) or by Monte
@@ -33,7 +34,16 @@ from opencr.core.conditions import Conditions
 from opencr.core.rates import DetailedBalance
 from opencr.model import Model
 
-__all__ = ["Propagation", "data_uncertainties", "propagate", "sensitivities"]
+__all__ = [
+    "DERIVATIVES",
+    "Propagation",
+    "data_uncertainties",
+    "propagate",
+    "sensitivities",
+]
+
+#: How `sensitivities` differentiates.
+DERIVATIVES = ("finite-difference", "automatic")
 
 
 def _independent(model: Model) -> list[str]:
@@ -79,43 +89,15 @@ def _sensitivity_problem() -> ConvergenceProblem:
     return ConvergenceProblem(error, steps=[0.2, 0.1, 0.05, 0.025])
 
 
-@method(
-    equations={
-        "sensitivity": r"S_{qr} = \frac{\partial \ln q}{\partial \ln k_r} \approx \frac{\ln q(k_r e^{h}) - \ln q(k_r e^{-h})}{2h}",
-    },
-    order=2,
-    assumptions=(
-        r"central differences in $\ln k_r$, step $h$ = `step` (0.01 by default); the order is in $h$",
-        r"a detailed-balance inverse moves with its forward reaction (`Model.scaled_rates`), so detailed balance holds",
-    ),
-    components=("opencr.model.Model.scaled_rates",),
-    problem=_sensitivity_problem,
-)
-def sensitivities(
+def _central_differences(
     model: Model,
     conditions: Conditions,
     outputs: Sequence[str],
-    reactions: Sequence[str] | None = None,
-    mode: str = "quasi-static",
-    step: float = 0.01,
-) -> xr.DataArray:
-    """Return ``d ln q / d ln k_r`` of the quantities ``outputs``.
-
-    Args:
-        model: The model.
-        conditions: The conditions of the steady state.
-        outputs: Names of quantities (`opencr.analysis.quantities`).
-        reactions: The reactions to perturb; by default every reaction that is
-            not a detailed-balance inverse.
-        mode: The steady-state mode.
-        step: The step in ``ln k``.
-
-    Returns:
-        A DataArray over (``output``, ``reaction``).
-    """
-    for name in outputs:
-        check_quantity(model, name)
-    reactions = list(reactions) if reactions is not None else _independent(model)
+    reactions: Sequence[str],
+    mode: str,
+    step: float,
+) -> np.ndarray:
+    """``d ln q / d ln k_r`` of `sensitivities` by two solves per reaction."""
     values = np.zeros((len(outputs), len(reactions)))
     up, down = np.exp(step), np.exp(-step)
     for j, reaction in enumerate(reactions):
@@ -127,11 +109,77 @@ def sensitivities(
             outputs,
         )
         values[:, j] = (np.log(plus) - np.log(minus)) / (2.0 * step)
+    return values
+
+
+@method(
+    equations={
+        "sensitivity": r"S_{qr} = \frac{\partial \ln q}{\partial \ln k_r} \approx \frac{\ln q(k_r e^{h}) - \ln q(k_r e^{-h})}{2h}",
+    },
+    order=2,
+    assumptions=(
+        r"central differences in $\ln k_r$, step $h$ = `step` (0.01 by default); the order is in $h$",
+        r"a detailed-balance inverse moves with its forward reaction (`Model.scaled_rates`), so detailed balance holds",
+        r"with `derivative=\"automatic\"` no step: `opencr.backends.jax_backend.rate_sensitivities`",
+    ),
+    components=("opencr.model.Model.scaled_rates",),
+    problem=_sensitivity_problem,
+)
+def sensitivities(
+    model: Model,
+    conditions: Conditions,
+    outputs: Sequence[str],
+    reactions: Sequence[str] | None = None,
+    mode: str = "quasi-static",
+    step: float = 0.01,
+    derivative: str = "finite-difference",
+) -> xr.DataArray:
+    """Return ``d ln q / d ln k_r`` of the quantities ``outputs``.
+
+    Args:
+        model: The model.
+        conditions: The conditions of the steady state.
+        outputs: Names of quantities (`opencr.analysis.quantities`).
+        reactions: The reactions to perturb; by default every reaction that is
+            not a detailed-balance inverse.
+        mode: The steady-state mode.
+        step: The step in ``ln k`` of the finite differences.
+        derivative: ``"finite-difference"`` (two solves per reaction) or
+            ``"automatic"`` (one solve, then automatic differentiation of its
+            equations with JAX, the ``jax`` extra): no step to choose. It
+            refuses `Conditions.trapping`.
+
+    Returns:
+        A DataArray over (``output``, ``reaction``).
+    """
+    if derivative not in DERIVATIVES:
+        raise ValueError(f"derivative must be one of {DERIVATIVES}")
+    for name in outputs:
+        check_quantity(model, name)
+    reactions = list(reactions) if reactions is not None else _independent(model)
+    attrs: dict[str, Any] = {
+        "description": "d ln q / d ln k",
+        "mode": mode,
+        "derivative": derivative,
+    }
+    if derivative == "automatic":
+        try:
+            from opencr.backends.jax_backend import rate_sensitivities
+        except ModuleNotFoundError as error:
+            raise ModuleNotFoundError(
+                "derivative='automatic' needs JAX: uv pip install 'opencr[jax]'"
+            ) from error
+        result = model.solve_steady_state(conditions, mode)
+        quantities(result, outputs)  # refuses what the finite differences refuse
+        values = rate_sensitivities(result, outputs, reactions)
+    else:
+        attrs["step"] = step
+        values = _central_differences(model, conditions, outputs, reactions, mode, step)
     return xr.DataArray(
         values,
         dims=("output", "reaction"),
         coords={"output": list(outputs), "reaction": reactions},
-        attrs={"description": "d ln q / d ln k", "step": step, "mode": mode},
+        attrs=attrs,
     )
 
 
@@ -245,7 +293,7 @@ def propagate(
         samples: The number of Monte Carlo samples.
         seed: The seed of the Monte Carlo samples.
         mode: The steady-state mode.
-        **options: Passed on to `sensitivities` (``step``).
+        **options: Passed on to `sensitivities` (``step``, ``derivative``).
     """
     if uncertainties is None:
         uncertainties = data_uncertainties(model)

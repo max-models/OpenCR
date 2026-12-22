@@ -5,8 +5,18 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `sensitivities(..., derivative="automatic")`, also through `propagate`: the sensitivities of the
+  populations and of every other quantity to the rate coefficients by automatic differentiation
+  with JAX (`opencr.backends.jax_backend.rate_sensitivities`), for linear, closed, quasi-neutral
+  and nonlinear steady states.
+
 ### Changed
 
+- The JAX backend no longer switches the whole process to 64-bit floats when it is imported: only
+  its own functions run in them. `jax.grad` and the like of a `JaxModel` method go inside the new
+  `opencr.backends.jax_backend.x64()`.
 - The units helpers now come from the plasma-params package (`plasma_params.units`).
 
 ## [0.1.0] - 2026-11-22

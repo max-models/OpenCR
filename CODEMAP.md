@@ -56,9 +56,9 @@ src/opencr/
   backends/
     __init__.py        device(): "gpu" on CuPy else "cpu"
     batched.py         BatchedQuasiStatic, BatchedReduction, batched_scan: dense batched reduction on xp
-    jax_backend.py     JaxModel: jitted rates, AD Jacobian, vmapped reduction (jax extra)
+    jax_backend.py     JaxModel: jitted rates, AD Jacobian, vmapped reduction; rate_sensitivities, x64 (jax extra)
   inference/
-    sensitivity.py     sensitivities (d ln q / d ln k), propagate, data_uncertainties, Propagation
+    sensitivity.py     sensitivities (d ln q / d ln k, by differences or JAX), propagate, data_uncertainties, Propagation
     inverse.py         Observation, forward_model, posterior_grid, fit / Fit
   ml/
     dataset.py         generate_dataset (Latin hypercube, seeded split), manifest_digest
