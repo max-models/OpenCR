@@ -25,7 +25,8 @@ in log-log (the same as when it is written to a file), and a non-Maxwellian
 EEDF is refused. The first call of each jitted function compiles it; the
 benchmarks separate that from the warm time. Computations are in float64, which
 JAX has off by default: this module switches it on inside its own functions
-(`x64`), so the rest of the process keeps JAX's default.
+(`x64`), so the rest of the process keeps JAX's default. They return NumPy
+arrays, except to a JAX transformation.
 """
 
 from __future__ import annotations
@@ -73,7 +74,11 @@ def x64() -> Any:
 
 
 def _in_x64(function: Callable[_P, _R]) -> Callable[_P, _R]:
-    """Run ``function`` inside `x64`; a transformation has to enter it by itself."""
+    """Run ``function`` inside `x64`; a transformation has to enter it by itself.
+
+    A JAX array comes back as a NumPy one: in the caller's 32-bit floats arithmetic on
+    a JAX array would lose digits, and the smallest rate coefficients altogether.
+    """
 
     @functools.wraps(function)
     def wrapped(*args: _P.args, **kwargs: _P.kwargs) -> _R:
@@ -84,7 +89,10 @@ def _in_x64(function: Callable[_P, _R]) -> Callable[_P, _R]:
                 "floats: enter opencr.backends.jax_backend.x64() around it"
             )
         with x64():
-            return function(*args, **kwargs)
+            result = function(*args, **kwargs)
+        if isinstance(result, jax.Array) and not isinstance(result, Tracer):
+            return np.asarray(result)[()]  # pyright: ignore[reportReturnType]
+        return result
 
     return wrapped
 
@@ -459,7 +467,8 @@ def rate_sensitivities(
         reactions: The names of the reactions.
 
     Returns:
-        The sensitivities ``(output, reaction)``.
+        The sensitivities ``(output, reaction)``; NaN for a quantity that is not
+        positive, which has no logarithm.
 
     Raises:
         ValueError: The conditions compute the escape factors self-consistently
@@ -501,6 +510,12 @@ def rate_sensitivities(
             return quantities.value(name, n, parameters @ theta)
 
         q, slope = jax.value_and_grad(quantity)(n, theta)
+        if not q > 0.0:
+            values[i] = np.nan
+            continue
+        if not np.any(np.asarray(slope)):  # a prescribed density, for example
+            values[i] = np.asarray(jax.grad(quantity, argnums=1)(n, theta) / q)
+            continue
         weights = -np.linalg.solve(adjoint, np.asarray(slope * unit)) / size
 
         def lagrangian(theta: Any, name: str = name, weights: Any = weights) -> Any:

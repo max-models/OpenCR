@@ -210,7 +210,8 @@ n = np.ones(jm.system.size)
 for value in (jm.rates(5.0), jm.rhs(n, 5.0, 1e18), jm.jacobian(n, 5.0, 1e18),
               jm.effective_rate("H(n=1)", "H+", 5.0, 1e18),
               jm.reduction(5.0, 1e18).effective):
-    assert value.dtype == np.float64
+    assert not isinstance(value, jax.Array) and value.dtype == np.float64
+assert np.all((jm.rates(5.0) * 2 > 0.0) == (model.evaluator.coefficients(conditions) > 0.0))
 sensitivities(model, conditions, ["population:H(n=2)"], derivative="automatic")
 assert jnp.ones(2).dtype == jnp.float32 and not jax.config.jax_enable_x64
 """
@@ -239,6 +240,12 @@ STEADY_STATES = {
     "nonlinear": (
         "argon/metastable", {"metal": "Cu", "wall_loss": METAL_WALLS},
         Conditions(3.0, 1e18, densities={"Ar": 1e20, "Cu": 1e18}), "quasi-static",
+    ),
+    # the prescribed ion counts in n_e, next to the evolving ones
+    "quasi-neutral with a prescribed ion": (
+        "argon/metastable", {"metal": "Cu", "wall_loss": METAL_WALLS},
+        Conditions(3.0, None, densities={"Ar": 1e20, "Cu": 1e18, "Cu+": 1e18}),
+        "quasi-static",
     ),
     "escape factor": (
         "hydrogen/atomic/basic", {"n_max": 5},
@@ -292,6 +299,41 @@ def test_every_kind_of_quantity_has_its_sensitivities(model) -> None:
     )
 
 
+def test_cooling_by_recombination_and_what_is_not_positive(model) -> None:
+    # of an ion, radiative recombination is not counted; positive only when hot
+    outputs = ["electron_cooling:H+"]
+    hot = Conditions(1000.0, 1e18, densities=HYDROGEN)
+    automatic = sensitivities(model, hot, outputs, derivative="automatic")
+    numeric = sensitivities(model, hot, outputs, step=5e-4)
+    np.testing.assert_allclose(automatic, numeric, rtol=0.0, atol=2e-7)
+    cold = Conditions(1.0, 1e20, densities=HYDROGEN)
+    assert np.all(np.isnan(sensitivities(model, cold, outputs, derivative="automatic")))
+    with np.errstate(invalid="ignore"):
+        assert np.all(np.isnan(sensitivities(model, cold, outputs)))
+
+
+def test_effective_rates_with_a_driver_as_the_partner() -> None:
+    # Penning ionization of the prescribed Cu is a loss of Ar(m): its density counts
+    argon = opencr.load_model(
+        "argon/metastable", metal="Cu", wall_loss=METAL_WALLS, pooling=False
+    )
+    conditions = Conditions(3.0, 1e18, densities={"Ar": 1e20, "Cu": 1e20, "Cu+": 1e17})
+    outputs = ["effective_rate:Ar>Cu+"]
+    automatic = sensitivities(argon, conditions, outputs, derivative="automatic")
+    numeric = sensitivities(argon, conditions, outputs, step=1e-3)
+    assert float(automatic.sel(reaction="penning:Cu").item()) > 0.1
+    np.testing.assert_allclose(automatic, numeric, rtol=0.0, atol=2e-7)
+
+
+def test_an_empty_plasma_has_the_sensitivities_of_its_prescribed_states() -> None:
+    argon = opencr.load_model("argon/metastable", metal="Cu", wall_loss=METAL_WALLS)
+    empty = Conditions(3.0, None, densities={"Ar": 1e20, "Cu": 1e18})
+    outputs = ["population:Ar", "population:Ar+"]
+    assert argon.solve_steady_state(empty).population("Ar+") == 0.0
+    s = sensitivities(argon, empty, outputs, derivative="automatic")
+    assert np.all(s[0] == 0.0) and np.all(np.isnan(s[1]))
+
+
 def test_a_two_level_atom_has_its_closed_form() -> None:
     # n_x = k_exc n_e n_g / (A + k_ion n_e)
     (g, x), ion = hydrogen_levels(2)
@@ -334,5 +376,13 @@ def test_what_automatic_sensitivities_refuse(model) -> None:
         sensitivities(model, conditions, outputs, ["nope"], derivative="automatic")
     with pytest.raises(ValueError, match="derivative"):
         sensitivities(model, conditions, outputs, derivative="exact")
+    argon = opencr.load_model("argon/metastable", wall_loss={"Ar(m)": 1e4, "Ar+": 1e5})
+    with pytest.raises(ValueError, match="one quasi-static"):
+        sensitivities(
+            argon,
+            Conditions(3.0, 1e18, densities={"Ar": 1e20}),
+            ["effective_rate:Ar>Ar"],
+            derivative="automatic",
+        )
     empty = sensitivities(model, conditions, outputs, [], derivative="automatic")
     assert empty.shape == (1, 0)

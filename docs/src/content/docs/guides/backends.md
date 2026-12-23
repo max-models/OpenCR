@@ -65,7 +65,9 @@ to its rate coefficients; [`sensitivities(..., derivative="automatic")`](/OpenCR
 calls it.
 
 JAX computes in 32-bit floats unless told otherwise. The backend switches to 64-bit floats inside
-its own functions only, and the rest of the process keeps its setting. A transformation of one of
+its own functions only, and the rest of the process keeps its setting. The functions return NumPy
+arrays: arithmetic on a 64-bit JAX array falls back to 32 bits outside, where the smallest rate
+coefficients (below $10^{-38}$ m⁶/s) would become zero. A transformation of one of
 them has to be made in 64-bit floats too, or it raises a `TypeError`:
 
 ```python

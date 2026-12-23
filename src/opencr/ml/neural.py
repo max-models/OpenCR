@@ -54,6 +54,12 @@ class NeuralNetwork:
         weight_decay: The factor ``alpha`` of the squared weights in the loss.
         iterations: The limit of the L-BFGS iterations.
         seed: The seed of the first weights.
+
+    Attributes:
+        layers: The weights and the bias of each layer.
+        loss: The loss at the end of `fit`.
+        converged: Whether `fit` ended before its limit of iterations. A network that
+            did not may still be good: the held-out errors tell.
     """
 
     def __init__(
@@ -72,12 +78,18 @@ class NeuralNetwork:
         self.seed = seed
         self.layers: list[tuple[np.ndarray, np.ndarray]] = []
         self.loss = float("nan")
+        self.converged = False
         self._single = False
         self._x_scale = self._y_scale = (np.zeros(1), np.ones(1))
 
     def fit(self, x: np.ndarray, y: np.ndarray) -> NeuralNetwork:
         """Train on inputs ``(sample, input)`` and targets ``(sample,)`` or ``(sample, output)``."""
-        import jax
+        try:
+            import jax
+        except ModuleNotFoundError as error:
+            raise ModuleNotFoundError(
+                "NeuralNetwork.fit needs JAX: uv pip install 'opencr[jax]'"
+            ) from error
         import jax.numpy as jnp
         from jax.flatten_util import ravel_pytree
 
@@ -128,6 +140,7 @@ class NeuralNetwork:
                 (np.asarray(w), np.asarray(b)) for w, b in unflatten(found.x)
             ]
         self.loss = float(found.fun)
+        self.converged = found.nit < self.iterations
         return self
 
     def predict(self, x: np.ndarray) -> np.ndarray:

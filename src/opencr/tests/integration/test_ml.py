@@ -99,6 +99,7 @@ def test_the_neural_network_as_a_regressor() -> None:
     assert [w.dtype for w, _ in both.layers] == [np.float64, np.float64]
     linear = NeuralNetwork(hidden=()).fit(x, 2.0 * x[:, 0] + 1.0)
     np.testing.assert_allclose(linear.predict(x), 2.0 * x[:, 0] + 1.0, atol=1e-4)
+    assert linear.converged and not NeuralNetwork(iterations=2).fit(x, y).converged
     with pytest.raises(RuntimeError, match="fit"):
         NeuralNetwork().predict(x)
     with pytest.raises(ValueError, match="width"):

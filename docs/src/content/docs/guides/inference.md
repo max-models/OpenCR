@@ -33,7 +33,8 @@ gives $dq/d\theta_r = \partial q/\partial\theta_r + \boldsymbol\lambda^T \partia
 for every rate at once, with no step to choose. It works for linear, closed, quasi-neutral and
 nonlinear steady states and for any EEDF. In the tests every population's sensitivities agree with
 central differences of step $10^{-3}$ within $2\times10^{-7}$, the error of those differences. It
-holds the escape factors fixed, so `Conditions.trapping` is refused. The first call takes a few
+holds the escape factors fixed, so `Conditions.trapping` is refused. A quantity that is not positive
+(the electron cooling of a recombining plasma can be negative) gets NaN from both. The first call takes a few
 seconds while JAX compiles: for one small model the differences are as fast.
 
 ## Inverse modelling
