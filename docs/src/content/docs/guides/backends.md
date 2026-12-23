@@ -60,6 +60,23 @@ escape factors and prescribed densities of `conditions`:
 | `reduction(T_e, n_e)` | the quasi-static reduction of a batch of points with `jax.vmap`, as a `BatchedReduction` |
 | `effective_rate(source, target, T_e, n_e)` | a differentiable scalar: `jax.grad` of it is the sensitivity to $T_e$ and $n_e$ |
 
+`rate_sensitivities(result, outputs, reactions)` gives the sensitivities of a solved steady state
+to its rate coefficients; [`sensitivities(..., derivative="automatic")`](/OpenCR/guides/inference/)
+calls it.
+
+JAX computes in 32-bit floats unless told otherwise. The backend switches to 64-bit floats inside
+its own functions only, and the rest of the process keeps its setting. The functions return NumPy
+arrays: arithmetic on a 64-bit JAX array falls back to 32 bits outside, where the smallest rate
+coefficients (below $10^{-38}$ m⁶/s) would become zero. A transformation of one of
+them has to be made in 64-bit floats too, or it raises a `TypeError`:
+
+```python
+from opencr.backends.jax_backend import JaxModel, x64
+
+with x64():
+    slope = jax.grad(jm.effective_rate, argnums=2)("H(n=1)", "H+", 5.0, 1e18)
+```
+
 The AD Jacobian is checked against the analytic sparse one (including the quasi-neutral
 terms and reactions between two evolving states) and against finite differences; the
 vmapped reduction against the batched path, and the gradient of $S_\mathrm{CR}$ against

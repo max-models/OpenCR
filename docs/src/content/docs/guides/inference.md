@@ -25,6 +25,18 @@ quantities: $\sigma^2(\ln q) = \sum_r S_{qr}^2 \sigma_r^2$ for independent data,
 log-normal factors; `Propagation.dominant` lists the reactions that matter most. This is the
 uncertainty of the data, kept apart from the error of a surrogate.
 
+With `derivative="automatic"` (the `jax` extra) both take the derivatives from JAX instead of
+central differences: one steady solve, then the implicit function theorem at its solution. With
+$F(\mathbf n, \boldsymbol\theta) = 0$ the steady state and $\theta_r = \ln k_r$, one adjoint solve
+$(\partial F/\partial \mathbf n)^T \boldsymbol\lambda = -\partial q/\partial \mathbf n$ per quantity
+gives $dq/d\theta_r = \partial q/\partial\theta_r + \boldsymbol\lambda^T \partial F/\partial\theta_r$
+for every rate at once, with no step to choose. It works for linear, closed, quasi-neutral and
+nonlinear steady states and for any EEDF. In the tests every population's sensitivities agree with
+central differences of step $10^{-3}$ within $2\times10^{-7}$, the error of those differences. It
+holds the escape factors fixed, so `Conditions.trapping` is refused. A quantity that is not positive
+(the electron cooling of a recombining plasma can be negative) gets NaN from both. The first call takes a few
+seconds while JAX compiles: for one small model the differences are as fast.
+
 ## Inverse modelling
 
 Measured quantities `Observation(name, value, uncertainty)` and parameters of the conditions
@@ -43,6 +55,23 @@ seed, the solver's time per sample) and a reproducible train/validation/test spl
 `Surrogate().fit(dataset)` is a scikit-learn Gaussian process in log space (the `ml` extra);
 `evaluate` reports held-out errors and the speed-up, `predict` flags inputs outside the training
 ranges. The solver stays the reference.
+
+`Surrogate(NeuralNetwork())` puts a small neural network in place of the Gaussian process: two
+`tanh` layers of 32, trained on all samples at once with the gradient from JAX (the `jax` extra).
+Both see the same training samples and are measured on the same held-out ones. On the dataset of
+the [tutorial](/OpenCR/tutorials/11-surrogates/) (atomic hydrogen, $n_\mathrm{max} = 10$,
+1–50 eV, $10^{17}$–$10^{20}$ m⁻³, 140 training and 30 test samples) either trains in about a
+second, with these relative errors:
+
+| Output | Gaussian process: median, 95%, largest | Neural network: median, 95%, largest |
+| --- | --- | --- |
+| ionization coefficient | 0.09%, 1.8%, 2.7% | 0.14%, 0.33%, 1.6% |
+| recombination coefficient | 0.03%, 0.27%, 1.1% | 0.05%, 0.29%, 0.41% |
+| electron cooling | 0.08%, 1.5%, 2.0% | 0.07%, 0.53%, 1.1% |
+
+Neither is better throughout: the network has the smaller largest errors here, the Gaussian
+process the smaller median for the two coefficients. These are one dataset and one seed, with the
+network's first settings and no tuning.
 
 ## Effective-rate tables
 

@@ -94,13 +94,13 @@ def cases(n_max: int, points: int, jax_cases: bool):
         out += [
             (
                 f"jax rates ({side * side} temperatures)",
-                lambda: jm.rates(grid_t.ravel()).block_until_ready(),
+                lambda: jm.rates(grid_t.ravel()),
             ),
             (
                 f"jax reduction ({side * side} points)",
                 lambda: jm.reduction(grid_t, grid_n),
             ),
-            ("jax jacobian", lambda: jm.jacobian(n, 3.0, 1e18).block_until_ready()),
+            ("jax jacobian", lambda: jm.jacobian(n, 3.0, 1e18)),
         ]
     return out
 

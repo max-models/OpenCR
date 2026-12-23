@@ -56,13 +56,14 @@ src/opencr/
   backends/
     __init__.py        device(): "gpu" on CuPy else "cpu"
     batched.py         BatchedQuasiStatic, BatchedReduction, batched_scan: dense batched reduction on xp
-    jax_backend.py     JaxModel: jitted rates, AD Jacobian, vmapped reduction (jax extra)
+    jax_backend.py     JaxModel: jitted rates, AD Jacobian, vmapped reduction; rate_sensitivities, x64 (jax extra)
   inference/
-    sensitivity.py     sensitivities (d ln q / d ln k), propagate, data_uncertainties, Propagation
+    sensitivity.py     sensitivities (d ln q / d ln k, by differences or JAX), propagate, data_uncertainties, Propagation
     inverse.py         Observation, forward_model, posterior_grid, fit / Fit
   ml/
     dataset.py         generate_dataset (Latin hypercube, seeded split), manifest_digest
     surrogate.py       Surrogate (scikit-learn GP), Prediction with out-of-domain flag
+    neural.py          NeuralNetwork: tanh network trained with JAX (jax extra), an estimator for Surrogate
   tests/               unit/, integration/, backends/, reference/
 benchmarks/benchmark.py  timing table of reference, batched and JAX paths (scope-profiler regions)
 examples/              full example scripts, published with their figures

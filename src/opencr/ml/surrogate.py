@@ -2,7 +2,7 @@
 
 `Surrogate` learns ``ln(outputs)`` from ``ln(inputs)`` of a dataset
 (`generate_dataset`), by default with a Gaussian
-process (a neural network is the optional next step). The solver stays the reference: `Surrogate.evaluate`
+process; `opencr.ml.NeuralNetwork` is the other estimator. The solver stays the reference: `Surrogate.evaluate`
 reports the held-out error against it and the speed-up, and
 `Surrogate.predict` flags inputs outside the training ranges (out of
 domain), where the surrogate is not to be trusted. scikit-learn is imported
@@ -60,6 +60,7 @@ class Surrogate:
         estimator: A scikit-learn regressor with multi-output ``fit`` and
             ``predict``; by default a Gaussian process with an
             anisotropic RBF kernel on standard-scaled inputs (smooth, few samples).
+            `opencr.ml.NeuralNetwork` is one too.
         seed: The seed of the default estimator.
     """
 
