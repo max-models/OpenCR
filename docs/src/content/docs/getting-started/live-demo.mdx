@@ -5,6 +5,7 @@ description: Solve atomic hydrogen, molecular hydrogen or argon in your browser,
 
 import PyodideDemo from '@max-models/maxpages/components/PyodideDemo.astro';
 import code from '../../../components/opencr_demo.py?raw';
+import ratiosCode from '../../../components/line_ratios_demo.py?raw';
 
 This page runs opencr in your browser: [Pyodide](https://pyodide.org) is Python compiled to
 WebAssembly, so nothing is sent to a server. Choose a model and move the sliders to solve its
@@ -46,6 +47,34 @@ result.populations["H(n=3)"]
 result.reduction.effective_rate("H(n=1)", "H+")  # S_CR, m^3/s
 result.emission().sel(line="A:3-2")  # H-alpha
 ```
+
+## Line ratios
+
+A ratio of two Balmer lines of atomic hydrogen against the electron temperature and against the
+electron density, with the values of the sliders marked. The ratio is that of the photon
+emissivities; the ratio of the powers is this times the ratio of the photon energies. The
+proton density equals the electron density, and the ground-state density is set as a multiple
+of it: it decides how much of each line comes from excitation of the ground state and how much
+from recombination.
+
+<PyodideDemo
+	code={ratiosCode}
+	controls={[
+		{ name: 'ratio', label: 'Lines', options: ['H-β / H-α', 'H-γ / H-α', 'H-γ / H-β'], value: 'H-β / H-α' },
+		{ name: 'electron_temperature', label: 'Electron temperature', min: -0.3, max: 1.47, step: 0.01, value: 3, log: true, unit: 'eV' },
+		{ name: 'electron_density', label: 'Electron density', min: 16, max: 21, step: 0.05, value: 1e19, log: true, unit: 'm<sup>-3</sup>' },
+		{ name: 'neutral_fraction', label: 'n(H) / n<sub>e</sub>', min: -4, max: 2, step: 0.05, value: 1, log: true },
+	]}
+	captions={[
+		'The ratio against the electron temperature at the chosen electron density.',
+		'The ratio against the electron density at the chosen electron temperature.',
+	]}
+/>
+
+The model is `hydrogen/atomic/basic` with levels up to n = 30; the plotted ratios are within about 1 %
+of those with n = 60. It is optically thin (no trapping of the Lyman lines, which raises H-α in
+a dense neutral gas) and has no molecules, which also feed the Balmer lines in cold
+hydrogen plasmas.
 
 The page installs the opencr wheel built with the site, and its dependencies from PyPI, the first
 time it is opened; the browser keeps them afterwards.
