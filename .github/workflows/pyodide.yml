@@ -1,7 +1,7 @@
 name: Pyodide
 
 # opencr in the browser: the wheel (with the devel branches of its max-models dependencies)
-# installed in Pyodide, every module imported and the live demo of the docs run.
+# installed in Pyodide, every module imported and the live demos of the docs run.
 
 on:
   push:

@@ -193,7 +193,8 @@ rates and non-Maxwellian EEDFs always run on the host.
 - `docs/src/content/docs/`: `getting-started/` (installation, quickstart, live demo),
   `guides/` (model, verification, data, solvers, backends, benchmarks, inference, argon and
   metals, atomic and molecular hydrogen), `numerics/index.mdx` (method cards),
-  `development/`. The live demo runs `docs/src/components/opencr_demo.py` in Pyodide;
+  `development/`. The live demos run `docs/src/components/opencr_demo.py` and
+  `line_ratios_demo.py` in Pyodide;
   `docs/hero.py` draws `docs/src/assets/hero.svg` (`make docs-hero`).
 - CI (`.github/workflows/`): `test_pytest.yml`, `static_analysis.yml`, `docs.yml`,
   `pyodide.yml` (imports every module in Pyodide, skipping the JAX backend), `release.yml`,

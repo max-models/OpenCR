@@ -7,6 +7,8 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A second live demo in the docs: Balmer line ratios of atomic hydrogen against the electron
+  temperature and density.
 - `sensitivities(..., derivative="automatic")`, also through `propagate`: the sensitivities of the
   populations and of every other quantity to the rate coefficients by automatic differentiation
   with JAX (`opencr.backends.jax_backend.rate_sensitivities`), for linear, closed, quasi-neutral
