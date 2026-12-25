@@ -1,7 +1,6 @@
 """The line ratio demo of the docs (docs/src/components)."""
 
 import importlib.util
-import time
 import warnings
 from itertools import product
 from pathlib import Path
@@ -95,9 +94,10 @@ def test_a_dense_plasma_in_saha_equilibrium_gives_the_boltzmann_ratio(
 
 def test_a_new_neutral_fraction_needs_no_new_solve() -> None:
     demo = load()
-    start = time.perf_counter()
     demo.run(electron_temperature=2.0, electron_density=3e18)
-    assert time.perf_counter() - start < 3.0
-    misses = demo._lines.cache_info().misses, demo._rates.cache_info().misses
+    # one set of rate coefficients per temperature, one reduction per point of the curves
+    misses = demo._rates.cache_info().misses, demo._lines.cache_info().misses
+    points = len(demo.TEMPERATURES), len(demo.DENSITIES)
+    assert misses == (points[0] + 1, sum(points) + 1)
     demo.run(electron_temperature=2.0, electron_density=3e18, neutral_fraction=0.1)
-    assert (demo._lines.cache_info().misses, demo._rates.cache_info().misses) == misses
+    assert (demo._rates.cache_info().misses, demo._lines.cache_info().misses) == misses
