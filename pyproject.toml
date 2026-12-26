@@ -93,6 +93,7 @@ ini_options.markers = [ "convergence: an order-of-accuracy test of a method card
 run.omit = [ "*/tests/*" ]
 run.source = [ "opencr" ]
 report.show_missing = true
+report.fail_under = 95
 
 # PRs to devel test against the devel branches of the max-models packages (pinned in
 # uv.lock); PRs to main and the release use PyPI only (CI sets UV_NO_SOURCES).
