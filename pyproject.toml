@@ -54,7 +54,7 @@ optional-dependencies.docs = [
 ]
 optional-dependencies.jax = [ "jax" ]
 optional-dependencies.ml = [ "scikit-learn" ]
-optional-dependencies.test = [ "astropy", "jax", "methodcard[symbolic]", "pytest", "pytest-cov", "scikit-learn" ]
+optional-dependencies.test = [ "astropy", "jax", "methodcard[symbolic]", "pytest", "pytest-cov", "pytest-xdist", "scikit-learn" ]
 urls.Source = "https://github.com/max-models/OpenCR"
 scripts.opencr = "opencr.cli:main"
 
@@ -87,7 +87,10 @@ typeCheckingMode = "standard"
 ini_options.pythonpath = [ "src" ]
 ini_options.testpaths = [ "src" ]
 ini_options.addopts = "-ra"
-ini_options.markers = [ "convergence: an order-of-accuracy test of a method card" ]
+ini_options.markers = [
+  "convergence: an order-of-accuracy test of a method card",
+  "slow: takes more than about two seconds; not run on pull requests into devel",
+]
 
 [tool.coverage]
 run.omit = [ "*/tests/*" ]

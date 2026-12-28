@@ -37,6 +37,7 @@ def test_the_choices_are_those_of_the_page(demo) -> None:
         assert f"'{ratio}'" in page.read_text(encoding="utf-8")
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("ratio", CHOICES)
 @pytest.mark.parametrize(
     "temperature, ne, fraction", [(0.5, 1e16, 1e2), (3.0, 1e19, 1.0), (30, 1e21, 1e-4)]
@@ -92,6 +93,7 @@ def test_a_dense_plasma_in_saha_equilibrium_gives_the_boltzmann_ratio(
     assert result["numbers"][ratio] == pytest.approx(top / bottom, rel=1e-3)
 
 
+@pytest.mark.slow
 def test_a_new_neutral_fraction_needs_no_new_solve() -> None:
     demo = load()
     demo.run(electron_temperature=2.0, electron_density=3e18)
