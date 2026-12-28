@@ -64,6 +64,7 @@ def test_rates_match_the_reference(model, collisional) -> None:
         JaxModel(model, Conditions.from_eedf(Generalized(2.0, 2.0)))
 
 
+@pytest.mark.slow
 def test_ad_jacobian_matches_the_analytic_one(model) -> None:
     # quasi-neutral, every state evolving: the n_e terms are in the Jacobian
     conditions = Conditions(2.0, None, totals={"H": 1e19})
@@ -196,6 +197,7 @@ def test_gradient_of_an_effective_rate(collisional) -> None:
     assert float(gradient[1]) == pytest.approx(d_n, rel=1e-4)
 
 
+@pytest.mark.slow
 def test_the_backend_leaves_the_precision_of_the_process_alone() -> None:
     # in a process of its own: another test may have changed JAX's configuration
     script = """
@@ -262,6 +264,7 @@ STEADY_STATES = {
 }  # fmt: skip
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("case", STEADY_STATES)
 def test_population_sensitivities_match_finite_differences(case) -> None:
     name, options, conditions, mode = STEADY_STATES[case]
@@ -281,6 +284,7 @@ def test_population_sensitivities_match_finite_differences(case) -> None:
         assert np.all(automatic.sel(output=f"population:{state}") == 0.0)
 
 
+@pytest.mark.slow
 def test_every_kind_of_quantity_has_its_sensitivities(model) -> None:
     conditions = Conditions(5.0, 1e18, densities=HYDROGEN)
     outputs = [
@@ -312,6 +316,7 @@ def test_cooling_by_recombination_and_what_is_not_positive(model) -> None:
         assert np.all(np.isnan(sensitivities(model, cold, outputs)))
 
 
+@pytest.mark.slow
 def test_effective_rates_with_a_driver_as_the_partner() -> None:
     # Penning ionization of the prescribed Cu is a loss of Ar(m): its density counts
     argon = opencr.load_model(

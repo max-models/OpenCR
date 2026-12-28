@@ -69,6 +69,7 @@ def test_surrogate_as_forward_model(dataset) -> None:
     assert best.parameters["electron_temperature"] == pytest.approx(4.0, rel=0.05)
 
 
+@pytest.mark.slow
 def test_the_neural_network_on_the_dataset_of_the_gaussian_process(dataset) -> None:
     pytest.importorskip("jax")
     start = time.perf_counter()

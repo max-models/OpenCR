@@ -74,6 +74,7 @@ def test_sensitivities(model, conditions) -> None:
     assert float(full.sel(output=IONIZATION, reaction="ion:1")) > 0.5
 
 
+@pytest.mark.slow
 def test_propagation_linear_and_monte_carlo_agree(model, conditions) -> None:
     uncertainties = {"ion:1": 0.2, "exc:1-2": 0.2}
     linear = propagate(model, conditions, [IONIZATION], uncertainties)
