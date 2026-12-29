@@ -3724,7 +3724,7 @@ web = [
 [[package]]
 name = "plasmacoll"
 version = "0.6.0"
-source = { git = "https://github.com/max-models/plasmacoll?branch=devel#74fb41c80ae4bb5218731063b5ec856443cc44ef" }
+source = { git = "https://github.com/max-models/plasmacoll?branch=devel#f5a7e4201081f503890d589d02740e11be78e430" }
 dependencies = [
     { name = "cunumpy" },
     { name = "methodcard" },
