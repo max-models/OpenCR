@@ -13,6 +13,7 @@ from opencr.core import Conditions, Constant, Reaction, ReactionNetwork
 from opencr.core.conditions import RadiationTrapping
 from opencr.data import check_network_data
 from opencr.data.hydrogen import einstein_a, hydrogen_levels, share_to_2s
+from opencr.kinetics.eedf import Generalized
 from opencr.kinetics.effective import quasi_static
 
 NAME = "hydrogen/atomic/2s-2p"
@@ -172,6 +173,43 @@ def test_the_protons_mix(model) -> None:
     electrons = opencr.load_model(NAME, n_max=N_MAX, proton_mixing=False)
     alone = electrons.solve_steady_state(conditions(1e16, protons=0.0))
     assert few.population("H(2s)") == pytest.approx(alone.population("H(2s)"))
+    # the 2s population per H(1s) needs the real H+ density, the ionization hardly
+    real = model.effective_rates(conditions(1e16))
+    placeholder = model.effective_rates(conditions(1e16, protons=1.0))
+    pair = ("H(2s)", "H(n=1)")
+    ratio = placeholder.population_coefficient(*pair) / real.population_coefficient(
+        *pair
+    )
+    assert ratio > 10.0
+    assert placeholder.effective_rate("H(n=1)", "H+") == pytest.approx(
+        real.effective_rate("H(n=1)", "H+"), rel=0.01
+    )
+
+
+@pytest.mark.parametrize("ne", [1e19, None])
+def test_a_closed_plasma_is_nonlinear_and_converges(model, basic, ne) -> None:
+    case = Conditions(1.5, ne, totals={"H": 1e19}, ion_temperature=0.5)
+    split = model.solve_steady_state(case, mode="full")
+    bundled = basic.solve_steady_state(case, mode="full")
+    assert split.report.converged
+    assert sum(split.populations.values()) == pytest.approx(1e19, rel=1e-9)
+    fraction, expected = (
+        r.population("H+") / r.population("H(n=1)") for r in (split, bundled)
+    )
+    assert fraction == pytest.approx(expected, rel=0.01)
+
+
+def test_mixing_with_a_non_maxwellian_distribution(model) -> None:
+    # no threshold and no energy gap: the inverse is the forward rate over 3 for any EEDF
+    case = Conditions.from_eedf(
+        Generalized(2.0, 2.0),
+        electron_density=1e18,
+        densities={"H(n=1)": 1e18, "H+": 1e18},
+    )
+    k = model.rate_coefficients(case)
+    assert all(np.isfinite(value) for value in k.values())
+    assert k["mix:2p-2s:e"] == pytest.approx(k["mix:2s-2p:e"] / 3.0, rel=1e-6)
+    assert model.solve_steady_state(case).population("H(2s)") > 0.0
 
 
 def test_backends(model) -> None:

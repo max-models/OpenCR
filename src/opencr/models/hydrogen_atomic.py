@@ -330,7 +330,7 @@ def _split_reaction(
     assumptions=(
         r"everything between the levels $n \ne 2$ as in `hydrogen/atomic/basic`; the $l$ sub-states of $n \ge 3$ statistically populated",
         r"2s and 2p share the $n = 2$ total for the excitation to $n \ge 3$",
-        r"the proton mixing at the ion temperature, proportional to the H$^+$ density: the effective rates depend on it",
+        r"the proton mixing at the ion temperature, proportional to the H$^+$ density, on which the 2s population then depends",
         r"with $k_{\mathrm{mix}} \gg A_{2p,1}$ the populations of 2s and 2p go to 1 : 3",
     ),
     references=(

@@ -83,8 +83,11 @@ T_i = 0.5 eV (statistical populations give 1, `basic` is `hydrogen/atomic/basic`
 | 1e18 | 2.0 | 1.00 |
 | 1e20 | 1.01 | 1.00 |
 
-- Protons of 0.5 eV mix 9 to 23 times faster than electrons of 1 to 10 eV, so the effective rates depend on the H⁺
-  density: give the real one, not a placeholder.
+- Protons of 0.5 eV mix 9 to 23 times faster than electrons of 1 to 10 eV, so the 2s population
+  depends on the H⁺ density: give the real one. A placeholder of 1 m⁻³ makes 2s up to 15 times too
+  large; the effective ionization and recombination change by at most 0.5%.
+- Set `ion_temperature`. Without it the protons have the gas temperature, 300 K by default, where
+  the mixing rate is well below the quantum-mechanical one.
 - 2s is not quenched by walls, by H and H₂ or by electric fields. In a real discharge of low
   electron density these can be faster than the two photons and the mixing, so the 2s population
   is an upper limit there.
