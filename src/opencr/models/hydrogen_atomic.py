@@ -103,7 +103,10 @@ ASSUMPTIONS_2S_2P = (
     "Electron collisions only, except the mixing of 2s and 2p by protons (or deuterons): "
     "other heavy-particle excitation and ionization are omitted.",
     "2s and 2p have the same electron excitation cross sections to n >= 3, those of n = 2.",
-    "2s decays by two photons only; 2s and 2p are degenerate (no fine structure or Lamb "
+    "2s is lost by two photons, mixing and electron impact only: its quenching by walls, by "
+    "H and H2 and by electric fields is omitted, so its population is an upper limit where "
+    "those are faster (low electron density).",
+    "2s and 2p are degenerate (no fine structure or Lamb "
     "shift, except in the cut-off of the proton mixing).",
     "The proton mixing has no Debye cut-off: up to 2% too fast at 1e19 m^-3 and 16% at "
     "1e20 m^-3 (electrons of 1 to 5 eV).",

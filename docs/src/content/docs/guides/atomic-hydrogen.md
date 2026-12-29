@@ -85,6 +85,9 @@ T_i = 0.5 eV (statistical populations give 1, `basic` is `hydrogen/atomic/basic`
 
 - Protons of 0.5 eV mix 9 to 23 times faster than electrons of 1 to 10 eV, so the effective rates depend on the H⁺
   density: give the real one, not a placeholder.
+- 2s is not quenched by walls, by H and H₂ or by electric fields. In a real discharge of low
+  electron density these can be faster than the two photons and the mixing, so the 2s population
+  is an upper limit there.
 - The two photons share 10.2 eV and make a continuum. They are not in the line table or the
   spectrum, and radiation trapping leaves them alone.
 - `proton_mixing=False` keeps the electrons only. The network is then linear, as
