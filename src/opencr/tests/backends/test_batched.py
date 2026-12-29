@@ -5,6 +5,7 @@ from __future__ import annotations
 import cunumpy
 import numpy as np
 import pytest
+from plasmacoll import CrossSection
 
 import opencr
 from opencr.backends import device
@@ -14,6 +15,8 @@ from opencr.core import (
     Arrhenius,
     Conditions,
     Constant,
+    CrossSectionRate,
+    DetailedBalance,
     Function,
     Reaction,
     ReactionNetwork,
@@ -22,6 +25,7 @@ from opencr.core import (
 from opencr.data.hydrogen import hydrogen_levels
 from opencr.kinetics.eedf import Generalized
 from opencr.kinetics.effective import SingularSystemError
+from opencr.kinetics.rates import RateEvaluator
 
 E = ELECTRON_STATE
 
@@ -96,6 +100,36 @@ def test_batched_rates_match_the_per_point_evaluation() -> None:
     eedf = Conditions.from_eedf(Generalized(2.0, 2.0))
     with pytest.raises(ValueError, match="Maxwellian"):
         model.evaluator.coefficients_batched(eedf, temperatures)
+
+
+def test_batched_cross_sections_use_their_own_temperature() -> None:
+    (g, x), ion = hydrogen_levels(2)
+    table = CrossSection([10.2, 12.0, 30.0, 300.0], [0.0, 1e-20, 5e-20, 2e-20])
+    reactions = []
+    for name, partner in (("electron", E), ("ion", ion), ("gas", g)):
+        rate = CrossSectionRate(depends_on=name, cross_section=table, mass=8e-28)
+        reactions += [
+            Reaction(name, (partner, g), (partner, x), "excitation", rate),
+            Reaction(
+                f"{name}:back",
+                (partner, x),
+                (partner, g),
+                "deexcitation",
+                DetailedBalance(forward=name),
+            ),
+        ]
+    evaluator = RateEvaluator(ReactionNetwork([g, x, ion], reactions))
+    conditions = Conditions(1.0, 1e18, ion_temperature=2.0, gas_temperature=0.5)
+    temperatures = np.array([0.7, 5.0, 60.0])
+    k = evaluator.coefficients_scan(conditions, temperatures)
+    for i, t in enumerate(temperatures):
+        point = evaluator.coefficients(conditions.replace(electron_temperature=t))
+        assert k[i] == pytest.approx(point, rel=1e-12, abs=0.0)
+    # the same table: the rates of ions, gas and electrons agree only at equal temperatures
+    same = Conditions(2.0, 1e18, ion_temperature=2.0, gas_temperature=2.0)
+    equal = evaluator.coefficients_scan(same, np.array([2.0]))[0]
+    assert equal[:2] == pytest.approx(equal[2:4], rel=1e-12, abs=0.0)
+    assert k[:, 2] == pytest.approx(np.full(3, equal[2]), rel=1e-12, abs=0.0)
 
 
 def test_batched_reduction_matches_the_reference(model) -> None:

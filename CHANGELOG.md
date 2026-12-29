@@ -25,6 +25,12 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `opencr.backends.jax_backend.x64()`.
 - The units helpers now come from the plasma-params package (`plasma_params.units`).
 
+### Fixed
+
+- `RateEvaluator.coefficients_batched`, `coefficients_scan` and the JAX backend evaluated the cross
+  sections that depend on the ion or gas temperature at the electron temperature. In
+  `hydrogen/molecular/ions` this changed mutual neutralization and the detachment of H⁻ by H.
+
 ## [0.1.0] - 2026-11-22
 
 First release.
