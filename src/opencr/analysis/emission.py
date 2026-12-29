@@ -57,7 +57,9 @@ def _label(network: ReactionNetwork, name: str) -> str:
         and n_l
         and upper.charge == 0
     ):
-        return hydrogen_line_name(n_u, n_l)
+        name = hydrogen_line_name(n_u, n_l)
+        # the parts of one line that end in different sub-states of n_l
+        return f"{name} ({lower.label})" if "l" in lower.quantum_numbers else name
     return f"{upper.name}->{lower.name}"
 
 

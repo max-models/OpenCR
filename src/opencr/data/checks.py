@@ -185,7 +185,13 @@ def check_network_data(
         if isinstance(rate, CrossSectionRate):
             cs = rate.table
             problems += check_cross_section(
-                cs.energy, cs.sigma, cs.threshold, reaction.name, strict_threshold=False
+                cs.energy,
+                cs.sigma,
+                cs.threshold,
+                reaction.name,
+                # between degenerate states collisions reach far: up to 1e-13 m^2
+                max_sigma=1.0e-12 if reaction.kind == "l_mixing" else 1.0e-14,
+                strict_threshold=False,
             )
         elif isinstance(rate, Tabulated):
             problems += check_rate_table(rate.temperatures, rate.values, reaction.name)
