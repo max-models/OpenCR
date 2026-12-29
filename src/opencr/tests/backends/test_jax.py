@@ -64,6 +64,19 @@ def test_rates_match_the_reference(model, collisional) -> None:
         JaxModel(model, Conditions.from_eedf(Generalized(2.0, 2.0)))
 
 
+def test_ion_cross_sections_use_the_ion_temperature() -> None:
+    model = opencr.load_model("hydrogen/molecular/ions")
+    conditions = Conditions(5.0, 1e18, ion_temperature=0.5, gas_temperature=0.05)
+    names = [r.name for r in model.network.reactions]
+    index = [
+        names.index(name)
+        for name in ("mutual_neutralization", "hminus_h_associative_detachment")
+    ]
+    reference = model.evaluator.coefficients(conditions)[index]
+    rates = np.asarray(JaxModel(model, conditions).rates(5.0))[index]
+    assert rates == pytest.approx(reference, rel=1e-10, abs=0.0)
+
+
 @pytest.mark.slow
 def test_ad_jacobian_matches_the_analytic_one(model) -> None:
     # quasi-neutral, every state evolving: the n_e terms are in the Jacobian

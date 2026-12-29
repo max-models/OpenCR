@@ -368,16 +368,18 @@ class _Prepared:
 class _Stack:
     """The Maxwellian integrals of a prepared list, padded into one set of arrays.
 
-    ``log_scaled(t, xp)`` returns ``(..., U)`` for the ``U`` distinct integrals
-    at temperatures ``t`` of shape ``(...)``, the vectorised form of
-    `MaxwellianIntegral.log_scaled`; ``index[r]`` is the integral of
-    reaction ``r`` (-1 for none).
+    ``log_scaled(t, xp)`` returns ``(..., U)`` for the ``U`` distinct integrals,
+    each at its own temperature ``t`` of shape ``(..., U)`` (electron, ion or
+    gas), the vectorised form of `MaxwellianIntegral.log_scaled`; ``index[r]``
+    is the integral of reaction ``r`` (-1 for none) and ``reaction[u]`` the
+    first reaction of integral ``u``.
     """
 
     def __init__(self, prepared: Sequence[_Prepared]) -> None:
         """Collect and pad the integrals."""
         unique: dict[int, int] = {}
         integrals: list[MaxwellianIntegral] = []
+        first: list[int] = []
         self.index = np.full(len(prepared), -1, dtype=int)
         for r, item in enumerate(prepared):
             if item.integral is None:
@@ -386,7 +388,9 @@ class _Stack:
             if key not in unique:
                 unique[key] = len(integrals)
                 integrals.append(item.integral)
+                first.append(r)
             self.index[r] = unique[key]
+        self.reaction = np.array(first, dtype=int)
         u = len(integrals)
         width = max((g.y.size for g in integrals), default=1)
         self.y = np.zeros((u, width))
@@ -412,8 +416,8 @@ class _Stack:
             )
 
     def log_scaled(self, temperature: Any, xp: ModuleType = xp) -> Any:
-        """Return ``log(k exp(E_th / T))`` of every integral, shape ``(..., U)``."""
-        t = xp.asarray(temperature, dtype=float)[..., None, None]
+        """Return ``log(k exp(E_th / T))`` of every integral at its temperature, ``(..., U)``."""
+        t = xp.asarray(temperature, dtype=float)[..., None]
         y, c0, c1, c2 = (xp.asarray(a) for a in (self.y, self.c0, self.c1, self.c2))
         tail_y, tail_c0, tail_c1 = (
             xp.asarray(a) for a in (self.tail_y, self.tail_c0, self.tail_c1)
@@ -429,7 +433,7 @@ class _Stack:
         )
         tail = -antiderivative(tail_y[:, None], tail_c0[:, None], tail_c1[:, None], 0.0)
         integral = xp.sum(segments, axis=-1) + tail[..., 0]
-        kt = t[..., 0, 0][..., None] * ELEMENTARY_CHARGE
+        kt = t[..., 0] * ELEMENTARY_CHARGE
         with np.errstate(divide="ignore"):
             return (
                 xp.asarray(self.log_prefactor)
@@ -690,7 +694,7 @@ class RateEvaluator:
             te[..., None],
             xp.asarray(other) * xp.ones_like(te)[..., None],
         )
-        logs = stack.log_scaled(te, xp) if stack.y.size else None
+        logs = stack.log_scaled(t[..., stack.reaction], xp) if stack.y.size else None
         constants = np.array(
             [math.nan if p.constant is None else p.constant for p in prepared]
         )
