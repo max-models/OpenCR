@@ -23,7 +23,9 @@ from opencr.data.provenance import Provenance
 
 __all__ = ["RADIATIVE_KINDS", "REACTION_KINDS", "Reaction"]
 
-#: The kinds of reaction OpenCR knows. ``other`` is for anything else.
+#: The kinds of reaction OpenCR knows. ``other`` is for anything else. A
+#: ``two_photon_emission`` is a continuum: no line of the spectrum and never trapped.
+#: An ``l_mixing`` moves an atom between the sub-states of one level.
 REACTION_KINDS = (
     "excitation",
     "deexcitation",
@@ -32,6 +34,8 @@ REACTION_KINDS = (
     "radiative_recombination",
     "dielectronic_recombination",
     "spontaneous_emission",
+    "two_photon_emission",
+    "l_mixing",
     "dissociation",
     "dissociative_excitation",
     "dissociative_ionization",
@@ -151,6 +155,8 @@ class Reaction:
         right = " + ".join(s.name for s in self.products) or "(lost)"
         if self.kind in RADIATIVE_KINDS:
             right += " + hv"
+        elif self.kind == "two_photon_emission":
+            right += " + 2 hv"
         return f"{left} -> {right}"
 
     @property

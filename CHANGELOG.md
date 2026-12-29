@@ -7,6 +7,9 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The model `hydrogen/atomic/2s-2p`: atomic hydrogen with $n = 2$ split into the metastable H(2s)
+  and H(2p), with the two-photon decay of 2s and the mixing of the two by electrons and protons.
+  New reaction kinds `two_photon_emission` and `l_mixing`.
 - A second live demo in the docs: Balmer line ratios of atomic hydrogen against the electron
   temperature and density.
 - `sensitivities(..., derivative="automatic")`, also through `propagate`: the sensitivities of the
@@ -30,6 +33,8 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `RateEvaluator.coefficients_batched`, `coefficients_scan` and the JAX backend evaluated the cross
   sections that depend on the ion or gas temperature at the electron temperature. In
   `hydrogen/molecular/ions` this changed mutual neutralization and the detachment of H⁻ by H.
+- The documentation said that `hydrogen/atomic/basic` overestimates 2s at low density; it
+  underestimates it.
 
 ## [0.1.0] - 2026-11-22
 

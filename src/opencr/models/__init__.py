@@ -4,6 +4,7 @@
 name                                    model
 ======================================  ===================================================
 ``hydrogen/atomic/basic``               H(n=1..n_max) and H+ (`hydrogen_atomic`)
+``hydrogen/atomic/2s-2p``               the same with n = 2 split into the metastable 2s and 2p
 ``hydrogen/molecular/basic``            H2(X, v), its electronic states, H, H+ and H2+
                                         (`hydrogen_molecular`)
 ``hydrogen/molecular/ions``             the same with H-, H3+ and their chemistry
@@ -61,6 +62,24 @@ register_model(
     "hydrogen/atomic/basic",
     _atomic_hydrogen,
     "H(n=1..n_max) and H+ with electron collisions, recombination and emission",
+)
+
+
+def _atomic_hydrogen_2s_2p(isotope: str = "H", **options: Any) -> Model:
+    from opencr.models.hydrogen_atomic import atomic_hydrogen_2s_2p_network
+
+    return Model(
+        atomic_hydrogen_2s_2p_network(isotope=isotope, **options),
+        drivers=(f"{isotope}(n=1)", f"{isotope}+"),
+        description="Atomic hydrogen resolved in n, with n = 2 split into 2s and 2p: "
+        "the two-photon decay of 2s and its mixing with 2p by electrons and protons.",
+    )
+
+
+register_model(
+    "hydrogen/atomic/2s-2p",
+    _atomic_hydrogen_2s_2p,
+    "hydrogen/atomic/basic with the metastable H(2s) and H(2p) instead of H(n=2)",
 )
 
 

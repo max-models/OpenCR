@@ -43,7 +43,8 @@ src/opencr/
     scan.py            scan: outer product over condition fields, per-point reference solves
   models/              the predefined models, registered by name
     __init__.py        register_model, available_models, load_model and the registry
-    hydrogen_atomic.py hydrogen/atomic/basic: H(n=1..n_max), H+ (n_max <= MAX_LEVEL = 60)
+    hydrogen_atomic.py hydrogen/atomic/basic: H(n=1..n_max), H+ (n_max <= MAX_LEVEL = 60);
+                       hydrogen/atomic/2s-2p: the same with H(2s) and H(2p)
     hydrogen_molecular.py hydrogen/molecular/basic and .../ions: H2(X,v), B, C, EF, a, d, H, H+, H2+ (+ H-, H3+)
     argon.py           argon/metastable: Ar, Ar(m), Ar(r), Ar+, optional sputtered Cu or Ti
   data/                data with provenance (public names imported lazily in __init__)
@@ -51,7 +52,7 @@ src/opencr/
     checks.py          DataError, check_cross_section, check_rate_table, check_levels, check_network_data
     native.py          the versioned JSON network format: save_network, load_network
     importers.py       lxcat_reactions, read_rate_table, read_adf11 / Adf11 (ADAS)
-    hydrogen.py        atomic H levels, Einstein A (Johnson), radiative recombination
+    hydrogen.py        atomic H levels, Einstein A (Johnson), radiative recombination, 2s and 2p
     molecular_hydrogen.py H2 vibrational energies, electronic and ion states
   backends/
     __init__.py        device(): "gpu" on CuPy else "cpu"

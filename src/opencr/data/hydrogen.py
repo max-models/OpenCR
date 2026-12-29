@@ -43,13 +43,18 @@ __all__ = [
     "JANEV_2003",
     "JOHNSON_1972",
     "LEVELS_PROVENANCE",
+    "MIXING_PROVENANCE",
     "RADIATIVE_RECOMBINATION_PROVENANCE",
+    "TWO_PHOTON_PROVENANCE",
+    "TWO_PHOTON_RATE",
     "VRIENS_SMEETS_PROVENANCE",
     "einstein_a",
     "hydrogen_levels",
     "level_energy",
+    "n2_subshells",
     "radiative_recombination",
     "scaled_exp1",
+    "share_to_2s",
 ]
 
 JANEV_2003 = Reference(
@@ -102,6 +107,33 @@ VRIENS_SMEETS_PROVENANCE = Provenance(
     validity=(Validity("electron_temperature", 0.01, 1.0e4),),
     uncertainty=0.2,
     uncertainty_note="about 20% for n >= 3; Maxwellian electrons only",
+    licence="published-fit",
+)
+MIXING_PROVENANCE = Provenance(
+    Reference(
+        "N. R. Badnell et al., H, He-like recombination spectra IV: clarification and "
+        "refinement of methodology for l-changing collisions (2021)",
+        url="https://arxiv.org/abs/2108.09166",
+        detail="eqs. (3), (5)-(7), (16), (17)",
+    ),
+    units="m^2 against eV (relative motion)",
+    uncertainty=0.1,
+    uncertainty_note="5-8% below the quantum-mechanical rates of Guzman et al. (2017) from "
+    "5000 to 20000 K, 18% at 1000 K, 45% at 100 K",
+    licence="published-fit",
+)
+#: The two-photon decay rate of H(2s) in s^-1 (nonrelativistic).
+TWO_PHOTON_RATE = 8.229351997
+TWO_PHOTON_PROVENANCE = Provenance(
+    Reference(
+        "U. D. Jentschura, Self-energy correction to the two-photon decay width in "
+        "hydrogenlike atoms, Phys. Rev. A 69, 052118 (2004)",
+        url="https://arxiv.org/abs/physics/0410057",
+        detail="eqs. (1) and (32a)",
+    ),
+    units="s^-1",
+    uncertainty=0.001,
+    uncertainty_note="corrections of the order of 1e-3 or less",
     licence="published-fit",
 )
 IMPACT_PROVENANCE = Provenance(
@@ -262,6 +294,63 @@ def hydrogen_levels(n_max: int, isotope: str = "H") -> tuple[list[State], State]
         for n in range(1, n_max + 1)
     ]
     return levels, State(ion, "", HYDROGEN_IONIZATION_ENERGY, 1.0)
+
+
+@method(
+    equations={
+        "states": r"\mathrm{H}(2s):\ g = 2, \qquad \mathrm{H}(2p):\ g = 6, \qquad E_{2s} = E_{2p} = E_2",
+    },
+    assumptions=(r"degenerate: no fine structure, no Lamb shift",),
+    components=(level_energy,),
+)
+def n2_subshells(isotope: str = "H") -> tuple[State, State]:
+    """Return the states H(2s) and H(2p), at the energy of H(n=2)."""
+    atom = species_from_formula(isotope)
+    energy = level_energy(2)
+    return (
+        State(atom, "2s", energy, 2.0, {"n": 2, "l": 0}),
+        State(atom, "2p", energy, 6.0, {"n": 2, "l": 1}),
+    )
+
+
+def _share_rules() -> dict:
+    """The SymPy rule of `share_to_2s` (for the tests), from the squared radial integrals."""
+    import sympy
+
+    n = sympy.floor(sympy.Symbol("upper", positive=True))
+    s = 2**17 * n**7 * (n**2 - 1) * (n - 2) ** (2 * n - 6) / (n + 2) ** (2 * n + 6)
+    from_s = 2**15 * n**9 * (n - 2) ** (2 * n - 6) / (3 * (n + 2) ** (2 * n + 6))
+    from_d = 2**19 * n**9 * (n**2 - 1) * (n - 2) ** (2 * n - 7)
+    from_d /= 3 * (n + 2) ** (2 * n + 7)
+    return {
+        "share": Rule(
+            s / (s + from_s + 2 * from_d),
+            implementation=lambda upper: share_to_2s(math.floor(upper)),
+            ranges={"upper": (3.0, 30.0)},
+        )
+    }
+
+
+@method(
+    equations={
+        "share": r"b_{2s}(m) = \frac{R_{2s,mp}^2}{R_{2s,mp}^2 + R_{2p,ms}^2 + 2R_{2p,md}^2} = \frac{12(m^2 - 1)(m^2 - 4)}{12(m^2 - 1)(m^2 - 4) + m^2(m^2 - 4) + 32m^2(m^2 - 1)}",
+        "radial": r"R_{2s,mp}^2 = \frac{2^{17}m^7(m^2 - 1)(m - 2)^{2m - 6}}{(m + 2)^{2m + 6}}, \quad R_{2p,ms}^2 = \frac{2^{15}m^9(m - 2)^{2m - 6}}{3(m + 2)^{2m + 6}}, \quad R_{2p,md}^2 = \frac{2^{19}m^9(m^2 - 1)(m - 2)^{2m - 7}}{3(m + 2)^{2m + 7}}",
+    },
+    assumptions=(
+        r"exact nonrelativistic dipole integrals in $a_0^2$; the $l$ sub-states of the upper level $m \ge 3$ statistically populated",
+    ),
+    references=(
+        "Bethe and Salpeter, Quantum Mechanics of One- and Two-Electron Atoms (1957), sect. 63",
+    ),
+    symbolic=_share_rules,
+)
+def share_to_2s(upper: int) -> float:
+    """Return the share of the emission ``H(upper) -> H(n=2)`` that ends in 2s."""
+    if int(upper) != upper or upper < 3:
+        raise ValueError(f"the upper level must be an integer >= 3, not {upper}")
+    m2 = upper**2
+    to_2s = 12 * (m2 - 1) * (m2 - 4)
+    return to_2s / (to_2s + m2 * (m2 - 4) + 32 * m2 * (m2 - 1))
 
 
 @method(
